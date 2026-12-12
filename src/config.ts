@@ -68,7 +68,7 @@ export const profileConfig: ProfileConfig = {
 		{
 			name: "X",
 			icon: "fa6-brands:x-twitter",
-			url: "https://x.com/bilchnm1",
+			url: "https://x.com/notblcm",
 		},
 		{
 			name: "Telegram",
