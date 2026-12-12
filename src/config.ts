@@ -12,12 +12,12 @@ export const siteConfig: SiteConfig = {
 	subtitle: "记录折腾、技术与日常",
 	lang: "zh_CN",
 	themeColor: {
-		hue: 220,
+		hue: 250,
 		fixed: false,
 	},
 	banner: {
 		enable: true,
-		src: "assets/images/banner-observatory.jpg",
+		src: "assets/images/banner-night-sakura.jpg",
 		position: "center",
 		credit: {
 			enable: false,
@@ -46,7 +46,7 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/demo-avatar.png",
+	avatar: "assets/images/avatar.jpg",
 	name: "blcm",
 	bio: "折腾服务器、AI 与各种有趣的小工具。",
 	links: [
