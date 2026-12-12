@@ -47,13 +47,38 @@ export const navBarConfig: NavBarConfig = {
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.jpg",
-	name: "blcm",
+	name: "背离沉默",
 	bio: "折腾服务器、AI 与各种有趣的小工具。",
 	links: [
 		{
 			name: "Notblcm Lab",
 			icon: "fa6-solid:comments",
 			url: "https://chat.notblcm.com",
+		},
+		{
+			name: "GitHub",
+			icon: "fa6-brands:github",
+			url: "https://github.com/chenmobeili-hash",
+		},
+		{
+			name: "Bilibili",
+			icon: "fa6-brands:bilibili",
+			url: "https://space.bilibili.com/290529958",
+		},
+		{
+			name: "X",
+			icon: "fa6-brands:x-twitter",
+			url: "https://x.com/bilchnm1",
+		},
+		{
+			name: "Telegram",
+			icon: "fa6-brands:telegram",
+			url: "https://t.me/notblcm",
+		},
+		{
+			name: "Steam",
+			icon: "fa6-brands:steam",
+			url: "https://steamcommunity.com/profiles/76561199468567877",
 		},
 	],
 };
