@@ -48,7 +48,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.jpg",
 	name: "背离沉默",
-	bio: "带着好奇与一点点认真，和世界好好相处。",
+	bio: "带着好奇与一点点认真，和世界好好相处。\nI'm not biological local chat model",
 	links: [
 		{
 			name: "Notblcm Lab",
