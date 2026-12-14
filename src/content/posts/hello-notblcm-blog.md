@@ -1,6 +1,6 @@
 ---
 title: 欢迎来到 Notblcm Blog
-published: 2026-12-12
+published: 1970-01-01
 description: 基于 Astro + Fuwari 搭建在 Cloudflare Pages 上的个人博客第一篇文章。
 tags: [建站, Astro, Cloudflare]
 category: 折腾记录
@@ -22,7 +22,7 @@ draft: false
 ```markdown
 ---
 title: 文章标题
-published: 2026-12-12
+published: 1970-01-01
 description: 一句话简介
 tags: [标签1, 标签2]
 category: 分类名
