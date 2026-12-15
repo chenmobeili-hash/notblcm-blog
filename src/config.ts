@@ -9,7 +9,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "Notblcm Blog",
-	subtitle: "记录折腾、技术与日常",
+	subtitle: "记录什么我也不太清楚",
 	lang: "zh_CN",
 	themeColor: {
 		hue: 250,
@@ -17,7 +17,7 @@ export const siteConfig: SiteConfig = {
 	},
 	banner: {
 		enable: true,
-		src: "assets/images/banner-night-sakura.jpg",
+		src: "assets/images/你的图片名.jpg",
 		position: "center",
 		credit: {
 			enable: false,
