@@ -17,7 +17,7 @@ export const siteConfig: SiteConfig = {
 	},
 	banner: {
 		enable: true,
-		src: "assets/images/你的图片名.jpg",
+		src: "assets/images/banner-custom.jpg",
 		position: "center",
 		credit: {
 			enable: false,
