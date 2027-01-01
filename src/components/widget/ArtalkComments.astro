@@ -1,0 +1,217 @@
+---
+interface Props {
+	title: string;
+	slug: string;
+}
+
+const { title, slug } = Astro.props;
+const pageKey = `/posts/${slug}/`;
+---
+
+<div
+	id="artalk-card"
+	class="card-base z-10 px-6 md:px-9 py-6 relative w-full mb-4 onload-animation"
+	data-page-key={pageKey}
+	data-page-title={title}
+	data-server="https://comment.notblcm.com"
+	data-site="背离沉默的博客"
+>
+	<div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-dashed border-[var(--line-divider)]">
+		<div class="flex items-center gap-3">
+			<button
+				id="post-like-btn"
+				type="button"
+				class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition active:scale-95 bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] text-black/80 dark:text-white/85 cursor-pointer"
+				aria-label="为这篇文章点赞"
+			>
+				<span id="post-like-heart" class="text-base leading-none transition-transform">♡</span>
+				<span id="post-like-label">点赞</span>
+				<span id="post-like-count" class="px-1.5 py-0.5 text-xs rounded-md bg-black/5 dark:bg-white/10">0</span>
+			</button>
+			<span class="text-xs text-black/45 dark:text-white/45">喜欢的话点个赞或留条评论吧</span>
+		</div>
+		<div class="flex items-center gap-4 text-xs text-black/50 dark:text-white/50">
+			<span>阅读 <strong class="artalk-pv text-black/75 dark:text-white/80">-</strong></span>
+			<span>评论 <strong class="artalk-count text-black/75 dark:text-white/80">0</strong></span>
+		</div>
+	</div>
+
+	<div id="artalk-container"></div>
+</div>
+
+<style is:global>
+	#post-like-btn.is-liked {
+		background: color-mix(in srgb, var(--primary) 16%, transparent);
+		color: var(--primary);
+	}
+	#post-like-btn.is-liked #post-like-heart {
+		transform: scale(1.18);
+	}
+	.artalk {
+		--at-color-main: var(--primary);
+		--at-color-bg: transparent;
+	}
+</style>
+
+<script is:inline>
+	(() => {
+		const SERVER = "https://comment.notblcm.com";
+		const SITE = "背离沉默的博客";
+
+		function ensureAssets() {
+			if (!document.getElementById("artalk-css")) {
+				const link = document.createElement("link");
+				link.id = "artalk-css";
+				link.rel = "stylesheet";
+				link.href = SERVER + "/dist/Artalk.css";
+				document.head.appendChild(link);
+			}
+			if (window.Artalk) return Promise.resolve(window.Artalk);
+			if (window.__artalkLoading) return window.__artalkLoading;
+			window.__artalkLoading = new Promise((resolve, reject) => {
+				const s = document.createElement("script");
+				s.src = SERVER + "/dist/Artalk.js";
+				s.async = true;
+				s.onload = () => resolve(window.Artalk);
+				s.onerror = reject;
+				document.head.appendChild(s);
+			});
+			return window.__artalkLoading;
+		}
+
+		function setupLikeButton(pageKey) {
+			const btn = document.getElementById("post-like-btn");
+			const heart = document.getElementById("post-like-heart");
+			const label = document.getElementById("post-like-label");
+			const countEl = document.getElementById("post-like-count");
+			if (!btn || !heart || !label || !countEl) return;
+
+			const likeKey = "notblcm.blog.liked:" + pageKey;
+			let liked = false;
+			try {
+				liked = localStorage.getItem(likeKey) === "1";
+			} catch {}
+
+			const renderLike = (count) => {
+				btn.classList.toggle("is-liked", liked);
+				heart.textContent = liked ? "♥" : "♡";
+				label.textContent = liked ? "已点赞" : "点赞";
+				if (typeof count === "number") countEl.textContent = String(count);
+			};
+			renderLike();
+
+			let pageId = 0;
+			let busy = false;
+
+			const syncPageMeta = (page) => {
+				if (!page) return;
+				if (page.id) pageId = page.id;
+				if (typeof page.vote_up === "number") {
+					renderLike(page.vote_up);
+				}
+			};
+
+			btn.onclick = async () => {
+				if (busy || !pageId) return;
+				busy = true;
+				try {
+					const res = await fetch(SERVER + "/api/v2/votes/page_up", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ target_id: pageId }),
+					});
+					if (res.ok) {
+						const data = await res.json();
+						liked = !liked;
+						try {
+							localStorage.setItem(likeKey, liked ? "1" : "0");
+						} catch {}
+						const nextUp = typeof data?.up === "number" ? data.up : Number(countEl.textContent || 0) + (liked ? 1 : -1);
+						renderLike(Math.max(0, nextUp));
+					}
+				} catch {}
+				busy = false;
+			};
+
+			return syncPageMeta;
+		}
+
+		async function mountArtalk() {
+			const card = document.getElementById("artalk-card");
+			const el = document.getElementById("artalk-container");
+			if (!card || !el) return;
+
+			if (window.__artalkInstance) {
+				try {
+					window.__artalkInstance.destroy();
+				} catch {}
+				window.__artalkInstance = null;
+			}
+
+			const pageKey = card.dataset.pageKey || location.pathname;
+			const pageTitle = card.dataset.pageTitle || document.title;
+			const syncPageMeta = setupLikeButton(pageKey);
+
+			try {
+				const Artalk = await ensureAssets();
+				if (!document.getElementById("artalk-container")) return;
+				const isDark = document.documentElement.classList.contains("dark");
+				const inst = Artalk.init({
+					el: "#artalk-container",
+					pageKey,
+					pageTitle,
+					server: SERVER,
+					site: SITE,
+					darkMode: isDark,
+				});
+				window.__artalkInstance = inst;
+
+				inst.on("list-loaded", () => {
+					try {
+						const p = inst.ctx?.get("data")?.getPage?.();
+						if (syncPageMeta) syncPageMeta(p);
+					} catch {}
+				});
+				// Also fetch initial page stats via Artalk context after short delay
+				setTimeout(() => {
+					try {
+						const p = inst.ctx?.get("data")?.getPage?.();
+						if (syncPageMeta) syncPageMeta(p);
+					} catch {}
+				}, 1200);
+			} catch (e) {
+				el.innerHTML = '<p style="font-size:13px;opacity:0.65">评论区暂时无法连接到服务器，请稍后刷新重试。</p>';
+			}
+		}
+
+		if (!window.__artalkThemeObserver) {
+			window.__artalkThemeObserver = new MutationObserver(() => {
+				if (window.__artalkInstance) {
+					const isDark = document.documentElement.classList.contains("dark");
+					try {
+						window.__artalkInstance.setDarkMode(isDark);
+					} catch {}
+				}
+			});
+			window.__artalkThemeObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ["class"],
+			});
+		}
+
+		mountArtalk();
+
+		if (!window.__artalkSwupBound) {
+			window.__artalkSwupBound = true;
+			const bindSwup = () => {
+				if (window.swup?.hooks) {
+					window.swup.hooks.on("content:replace", () => {
+						setTimeout(mountArtalk, 60);
+					});
+				}
+			};
+			if (window.swup) bindSwup();
+			else document.addEventListener("swup:enable", bindSwup, { once: true });
+		}
+	})();
+</script>
